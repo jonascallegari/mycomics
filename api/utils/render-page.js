@@ -432,8 +432,8 @@ function renderPublisherPage(pages, publisher, correctSlug) {
     html = html
         .replace('<h1 id="publisherName"></h1>', `<h1 id="publisherName">${publisher.name}</h1>`)
         .replace(
-            '<p id="publisherDescription" class="text-justify"></p>',
-            `<p id="publisherDescription" class="text-justify">${publisher.description || ''}</p>`
+            '<div id="publisherDescription" class="text-justify"></div>',
+            `<div id="publisherDescription" class="text-justify">${publisher.description || ''}</div>`
         )
         .replace(
             '<img id="publisherLogo" class="publisher-logo" />',
