@@ -6,7 +6,10 @@ fetch(`${API_BASE}/characters/${id}`)
     .then(data => {
         const { character, comics } = data;
 
-        document.title = character.name;
+        const titleName = character.alias
+            ? `${character.alias} - ${character.name}`
+            : character.name;
+        document.title = `${titleName} | My Comics`;
         document.getElementById('characterName').textContent = character.name;
         document.getElementById('characterAlias').textContent =
             character.alias ? `(${character.alias})` : '';

@@ -187,7 +187,10 @@ function renderCharacterPage(pages, character, correctSlug) {
     let html = fs.readFileSync(path.join(pages, 'character.html'), 'utf8');
 
     const displayName = character.alias || character.name;
-    const title = `${displayName} | My Comics`;
+    const titleName = character.alias
+        ? `${character.alias} - ${character.name}`
+        : character.name;
+    const title = `${titleName} | My Comics`;
     const description = (character.history
         ? character.history.slice(0, 155)
         : `Conheça ${displayName}, personagem de ${character.publisher_name || 'quadrinhos'}. Veja aparições, história e quadrinhos relacionados.`
