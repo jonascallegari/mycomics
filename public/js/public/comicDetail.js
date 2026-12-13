@@ -361,7 +361,7 @@ function renderStoryAccordions(container, stories) {
           <button class="accordion-button collapsed" type="button"
                   data-bs-toggle="collapse" data-bs-target="#${collapseId}"
                   aria-expanded="false" aria-controls="${collapseId}">
-            <strong>${escapeHtml(story.title || 'História sem título')}</strong>
+            <i class="fa-solid fa-book-open me-2 text-secondary" aria-hidden="true"></i>${escapeHtml(story.title || 'História sem título')}
           </button>
         </h2>
         <div id="${collapseId}" class="accordion-collapse collapse"
