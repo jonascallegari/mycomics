@@ -1116,7 +1116,7 @@ function renderBuyLinks(links) {
 
     a.href = link.url;
     a.target = '_blank';
-    a.className = 'btn btn-lg btn-success w-100 mb-2';
+    a.className = 'btn btn-success w-100 mb-2';
     a.innerHTML = `
     <i class="fa-solid fa-cart-shopping me-2"></i>
     Comprar no(a) ${link.store_name}
