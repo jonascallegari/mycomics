@@ -717,6 +717,17 @@ body.modal-open .blur-background {
 }
 
 /* CAPA DO QUADRINHO */
+.featured-cover-link {
+    display: inline-block;
+    line-height: 0;
+}
+
+.featured-cover-link:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 4px;
+    border-radius: 16px;
+}
+
 .featured-cover {
     width: 100%;
     max-width: 260px;

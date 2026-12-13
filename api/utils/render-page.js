@@ -470,6 +470,8 @@ function renderHomePage(pages, homeData) {
         const issue = firstFeatured.issue_number ? ` #${firstFeatured.issue_number}` : '';
         const featuredTitle = `${firstFeatured.title}${issue}`;
         const featuredAlt = escapeAttr(`Capa de ${featuredTitle}`);
+        const featuredSlug = makeSlug(firstFeatured.id, firstFeatured.title);
+        const featuredLinkLabel = escapeAttr(`Ver detalhes de ${featuredTitle}`);
 
         html = html
             .replace(
@@ -477,8 +479,10 @@ function renderHomePage(pages, homeData) {
                 `<h1 id="featuredTitle" class="featured-title">${featuredTitle}</h1>`
             )
             .replace(
-                /<img\s+id="featuredCover"\s+class="featured-cover"\s+src=""\s+alt="Capa do quadrinho">/,
-                `<img id="featuredCover" class="featured-cover" src="" alt="${featuredAlt}" title="${featuredAlt}">`
+                /<a\s+id="featuredCoverLink"[\s\S]*?<img\s+id="featuredCover"\s+class="featured-cover"\s+src=""\s+alt="Capa do quadrinho">[\s\S]*?<\/a>/,
+                `<a id="featuredCoverLink" class="featured-cover-link" href="/quadrinho/${featuredSlug}" aria-label="${featuredLinkLabel}" title="${featuredLinkLabel}">
+                        <img id="featuredCover" class="featured-cover" src="" alt="${featuredAlt}" title="${featuredAlt}">
+                    </a>`
             );
     }
 

@@ -78,6 +78,8 @@ function renderFeatured(index, animate = false) {
     const section = document.querySelector(".featured");
     const backdrop = document.querySelector(".featured-backdrop");
     const cover = document.getElementById("featuredCover");
+    const coverLink = document.getElementById("featuredCoverLink");
+    const comicUrl = Routes.comic(comic);
 
     // ativa estado de transição (CSS cuida do resto)
     if (animate) {
@@ -139,8 +141,11 @@ function renderFeatured(index, animate = false) {
     document.getElementById("featuredDescription").innerHTML =
         truncateText(comic.synopsis, 200);
 
-    document.getElementById("featuredButton").href =
-        Routes.comic(comic);
+    coverLink.href = comicUrl;
+    coverLink.setAttribute("aria-label", `Ver detalhes de ${comic.title}`);
+    coverLink.title = `Ver detalhes de ${comic.title}`;
+
+    document.getElementById("featuredButton").href = comicUrl;
 
     renderFeaturedThumbs(index);
 
