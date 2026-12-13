@@ -322,20 +322,7 @@ async function loadStories() {
   const res = await fetch(`${API}/comics/${comicId}/stories`);
   const stories = await res.json();
 
-  const list = document.getElementById('storiesList');
-  list.innerHTML = '';
-
-  if (!stories || stories.length === 0) {
-    list.innerHTML =
-      '<li class="list-group-item text-muted">Nenhuma história cadastrada</li>';
-    return;
-  }
-
-  stories.forEach(s => {
-    list.innerHTML += `
-      <li class="list-group-item">${s.title}</li>
-    `;
-  });
+  renderStoryAccordions(document.getElementById('storiesList'), stories);
 }
 
 
@@ -345,30 +332,48 @@ async function loadStories() {
  * ============================
  */
 function renderStories(stories) {
-  const container = document.getElementById('storiesList');
-  container.innerHTML = '';
+  renderStoryAccordions(document.getElementById('storiesList'), stories);
+}
 
-  if (!stories.length) {
-    container.innerHTML =
-      '<li class="list-group-item text-muted">Nenhuma história cadastrada</li>';
+function renderStoryAccordions(container, stories) {
+  if (!container) return;
+
+  if (!stories?.length) {
+    container.innerHTML = '<p class="text-muted mb-0">Nenhuma história cadastrada</p>';
     return;
   }
 
-  stories.forEach(story => {
-    const characters =
-      story.characters?.map(c => c.alias).join(', ') || '—';
+  container.innerHTML = stories.map((story, index) => {
+    const collapseId = `storyContent${index}`;
+    const headingId = `storyHeading${index}`;
+    const characters = story.characters
+      ?.map(character => escapeHtml(character.alias || character.name || ''))
+      .filter(Boolean)
+      .join(', ') || '—';
+    const creators = story.creators
+      ?.map(creator => escapeHtml(creator.name || ''))
+      .filter(Boolean)
+      .join(', ') || '—';
 
-    const creators =
-      story.creators?.map(c => c.name).join(', ') || '—';
-
-    container.innerHTML += `
-      <li class="list-group-item">
-        <h6 class="mb-1">${story.title}</h6>
-        <small><strong>Personagens:</strong> ${characters}</small><br>
-        <small><strong>Criadores:</strong> ${creators}</small>
-      </li>
+    return `
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="${headingId}">
+          <button class="accordion-button collapsed" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#${collapseId}"
+                  aria-expanded="false" aria-controls="${collapseId}">
+            <strong>${escapeHtml(story.title || 'História sem título')}</strong>
+          </button>
+        </h2>
+        <div id="${collapseId}" class="accordion-collapse collapse"
+             aria-labelledby="${headingId}" data-bs-parent="#storiesList">
+          <div class="accordion-body">
+            <small><strong>Personagens:</strong> ${characters}</small><br>
+            <small><strong>Criadores:</strong> ${creators}</small>
+          </div>
+        </div>
+      </div>
     `;
-  });
+  }).join('');
 }
 
 /**
