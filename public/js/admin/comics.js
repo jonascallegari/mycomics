@@ -119,6 +119,45 @@ function getSelectedFromList(container) {
     .map(el => Number(el.dataset.id));
 }
 
+async function fetchAllOptions(endpoint) {
+  const limit = 1000;
+  const fetchPage = async page => {
+    const response = await fetch(
+      `${API_BASE}/${endpoint}?page=${page}&limit=${limit}`
+    );
+
+    if (!response.ok) {
+      throw new Error(`Erro ao carregar ${endpoint}: ${response.status}`);
+    }
+
+    const result = await response.json();
+    if (
+      !Array.isArray(result.data) ||
+      !Number.isInteger(result.pagination?.totalPages) ||
+      result.pagination.totalPages < 1
+    ) {
+      throw new Error(`Resposta inválida ao carregar ${endpoint}`);
+    }
+
+    return result;
+  };
+
+  const firstPage = await fetchPage(1);
+  const options = [...firstPage.data];
+  const totalPages = firstPage.pagination.totalPages;
+
+  if (totalPages > 1) {
+    const remainingPages = await Promise.all(
+      Array.from({ length: totalPages - 1 }, (_, index) =>
+        fetchPage(index + 2)
+      )
+    );
+    remainingPages.forEach(page => options.push(...page.data));
+  }
+
+  return options;
+}
+
 /**
  * ============================
  * HISTÓRIAS DINÂMICAS
@@ -127,16 +166,12 @@ function getSelectedFromList(container) {
 async function addStoryField() {
   const container = document.getElementById('storiesContainer');
 
-const charactersRes = await fetch(`${API_BASE}/characters?limit=1000`);
-const charactersResponse = await charactersRes.json();
+  const [characters, creators] = await Promise.all([
+    fetchAllOptions('characters'),
+    fetchAllOptions('creators')
+  ]);
 
-const creatorsRes = await fetch(`${API_BASE}/creators?limit=1000`);
-const creatorsResponse = await creatorsRes.json();
-
-const characters = charactersResponse.data || [];
-const creators = creatorsResponse.data || [];
-
-  const storyId = Date.now(); // id temporário para diferenciar selects
+  const storyId = Date.now(); // ID temporário para diferenciar selects
 
   const div = document.createElement('div');
   div.className = 'border rounded p-3 mb-3 story-block';
@@ -586,14 +621,10 @@ async function renderEditStories(stories) {
   const container = document.getElementById('editStoriesContainer');
   container.innerHTML = '';
 
-  const charactersResponse = await fetch(`${API_BASE}/characters?limit=1000`)
-  .then(r => r.json());
-
-  const creatorsResponse = await fetch(`${API_BASE}/creators?limit=1000`)
-    .then(r => r.json());
-
-  const characters = charactersResponse.data || [];
-  const creators = creatorsResponse.data || [];
+  const [characters, creators] = await Promise.all([
+    fetchAllOptions('characters'),
+    fetchAllOptions('creators')
+  ]);
 
   stories.forEach(story => {
 
@@ -684,20 +715,10 @@ async function renderEditStories(stories) {
 async function addNewStoryEdit() {
   const container = document.getElementById('editStoriesContainer');
 
-  const [charsRes, creatorsRes] = await Promise.all([
-    fetch(`${API_BASE}/characters`),
-    fetch(`${API_BASE}/creators`)
+  const [characters, creators] = await Promise.all([
+    fetchAllOptions('characters'),
+    fetchAllOptions('creators')
   ]);
-
-  const charactersResponse = await fetch(
-    `${API_BASE}/characters?limit=1000`
-).then(r => r.json());
-  const creatorsResponse = await fetch(
-    `${API_BASE}/creators?limit=1000`
-).then(r => r.json());
-
-  const characters = charactersResponse.data || [];
-  const creators = creatorsResponse.data || [];
 
   const tempId = Date.now();
 
