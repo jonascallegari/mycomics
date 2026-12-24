@@ -44,8 +44,17 @@ body.modal-open .blur-background {
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(20px) brightness(0.6);
+  filter: blur(20px) brightness(0.38);
   transform: scale(1.2);
+}
+
+.publisher-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.22);
+  pointer-events: none;
 }
 
 .publisher-content {
@@ -53,6 +62,7 @@ body.modal-open .blur-background {
   z-index: 2;
   padding-top: 40px;
   color: white;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
 }
 
 .publisher-logo {
