@@ -196,6 +196,7 @@ router.post(
             } = req.body;
 
             let stories = JSON.parse(req.body.stories || '[]');
+            const buyLinks = JSON.parse(req.body.buy_links || '[]');
 
             if (!title || !publisher_id) {
                 return res.status(400).json({
@@ -263,6 +264,16 @@ router.post(
             );
 
             const comicId = result.lastID;
+
+            for (const link of buyLinks) {
+                if (!link.store_name || !link.url) continue;
+
+                await db.run(
+                    `INSERT INTO comic_links (comic_id, store_name, url)
+                     VALUES (?, ?, ?)`,
+                    [comicId, link.store_name, link.url]
+                );
+            }
 
             for (const story of stories) {
                 if (!story.title) continue;
