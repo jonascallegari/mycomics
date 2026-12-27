@@ -4,6 +4,7 @@ const grid = document.getElementById('comicsGrid');
 const pagination = document.getElementById('pagination');
 const publisherFilter = document.getElementById('publisherFilter');
 const yearFilter = document.getElementById('yearFilter');
+const genreFilter = document.getElementById('genreFilter');
 const sortFilter = document.getElementById('sortFilter');
 const filterBtn = document.getElementById('filterBtn');
 
@@ -29,6 +30,10 @@ function loadComics() {
 
     if (yearFilter.value) {
         url += `&year=${yearFilter.value}`;
+    }
+
+    if (genreFilter.value) {
+        url += `&genre=${encodeURIComponent(genreFilter.value)}`;
     }
 
     if (sortFilter.value) {
@@ -181,6 +186,25 @@ function loadFilters() {
 
             });
 
+        })
+        .catch(err => console.error(err));
+
+    fetch(`${API_BASE}/comics/genres`)
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`Erro ao carregar gêneros: ${res.status}`);
+            }
+            return res.json();
+        })
+        .then(genres => {
+            genreFilter.innerHTML = '<option value="">Todos os gêneros</option>';
+
+            genres.forEach(genre => {
+                const option = document.createElement('option');
+                option.value = genre;
+                option.textContent = genre;
+                genreFilter.appendChild(option);
+            });
         })
         .catch(err => console.error(err));
 

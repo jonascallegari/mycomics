@@ -327,7 +327,7 @@ router.get('/', async (req, res) => {
         const limit = parseInt(req.query.limit) || 12;
         const offset = (page - 1) * limit;
 
-        const { publisher, year, sort, search } = req.query;
+        const { publisher, year, genre, sort, search } = req.query;
 
         let where = [];
         let params = [];
@@ -340,6 +340,11 @@ router.get('/', async (req, res) => {
         if (year) {
             where.push('c.year = ?');
             params.push(year);
+        }
+
+        if (genre) {
+            where.push('c.genre = ?');
+            params.push(genre);
         }
 
         if (search) {
@@ -442,6 +447,23 @@ router.get('/', async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json(err);
+    }
+});
+
+router.get('/genres', async (req, res) => {
+    try {
+        const db = await dbPromise;
+        const rows = await db.all(`
+            SELECT DISTINCT genre
+            FROM comics
+            WHERE genre IS NOT NULL AND TRIM(genre) != ''
+            ORDER BY genre
+        `);
+
+        res.json(rows.map(row => row.genre));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao buscar gêneros' });
     }
 });
 
