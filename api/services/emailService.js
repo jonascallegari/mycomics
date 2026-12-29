@@ -12,7 +12,7 @@ const transporter = nodemailer.createTransport({
 });
 
 async function sendPasswordResetEmail(user, token) {
-    const resetLink = `${process.env.FRONTEND_URL}/reset-password.html?token=${token}`;
+    const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
 
     await transporter.sendMail({
         from: `"My Comics" <${process.env.SMTP_USER}>`,

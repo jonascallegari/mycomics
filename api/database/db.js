@@ -85,6 +85,58 @@ async function initDB() {
         );
     `);
 
+    const userColumns = await db.all(`PRAGMA table_info(users)`);
+    const existingColumns = new Set(userColumns.map(column => column.name));
+    const addColumn = async (name, definition) => {
+        if (!existingColumns.has(name)) {
+            await db.exec(`ALTER TABLE users ADD COLUMN ${name} ${definition}`);
+            existingColumns.add(name);
+        }
+    };
+
+    await addColumn('role', 'TEXT DEFAULT \'user\'');
+    await addColumn('is_active', 'INTEGER DEFAULT 1');
+    await addColumn('email_verified', 'INTEGER DEFAULT 1');
+    await addColumn('avatar', 'TEXT');
+    await addColumn('bio', 'TEXT');
+    await addColumn('favorite_character_id', 'INTEGER');
+    await addColumn('favorite_comic_id', 'INTEGER');
+    await addColumn('created_at', 'DATETIME DEFAULT CURRENT_TIMESTAMP');
+    await addColumn('updated_at', 'DATETIME DEFAULT CURRENT_TIMESTAMP');
+
+    await db.exec(`
+        UPDATE users
+        SET role = 'user'
+        WHERE role IS NULL OR role = '';
+
+        UPDATE users
+        SET is_active = 1
+        WHERE is_active IS NULL;
+
+        CREATE TABLE IF NOT EXISTS email_verifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            token TEXT NOT NULL UNIQUE,
+            expires_at DATETIME NOT NULL,
+            used INTEGER DEFAULT 0,
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS password_resets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            token TEXT NOT NULL UNIQUE,
+            expires_at DATETIME NOT NULL,
+            used INTEGER DEFAULT 0,
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+        CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+        CREATE INDEX IF NOT EXISTS idx_email_verifications_token ON email_verifications(token);
+        CREATE INDEX IF NOT EXISTS idx_password_resets_token ON password_resets(token);
+    `);
+
     return db;
 }
 

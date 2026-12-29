@@ -6,6 +6,18 @@ const crypto = require('crypto');
 
 const router = express.Router();
 
+function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+}
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidPassword(password) {
+    return typeof password === 'string' && password.length >= 8;
+}
+
 const {
     sendPasswordResetEmail,
     sendVerificationEmail
@@ -29,27 +41,54 @@ async function createAndSendVerification(db, user) {
 router.post('/register', async (req, res) => {
     try {
         const db = await dbPromise;
-        const { username, email, password } = req.body;
+        const username = String(req.body.username || '').trim();
+        const email = normalizeEmail(req.body.email);
+        const password = req.body.password;
 
         if (!email || !password) {
-            return res.status(400).json({ error: 'Email e senha são obrigatórios' });
+            return res.status(400).json({ error: 'E-mail e senha são obrigatórios' });
+        }
+        if (!isValidEmail(email)) {
+            return res.status(400).json({ error: 'Informe um e-mail válido' });
+        }
+        if (username.length > 50) {
+            return res.status(400).json({ error: 'O nome de usuário deve ter até 50 caracteres' });
+        }
+        if (!isValidPassword(password)) {
+            return res.status(400).json({ error: 'A senha deve possuir pelo menos 8 caracteres' });
+        }
+
+        const existingEmail = await db.get('SELECT id FROM users WHERE email = ?', [email]);
+        if (existingEmail) {
+            return res.status(409).json({ error: 'E-mail já cadastrado' });
+        }
+        if (username) {
+            const existingUsername = await db.get('SELECT id FROM users WHERE username = ?', [username]);
+            if (existingUsername) {
+                return res.status(409).json({ error: 'Nome de usuário já cadastrado' });
+            }
         }
 
         const hash = await bcrypt.hash(password, 10);
+        const displayName = username || `usuario_${Date.now().toString(36)}`;
 
         const result = await db.run(`
             INSERT INTO users
             (username, email, password, role, is_active, email_verified, created_at, updated_at)
             VALUES (?, ?, ?, 'user', 1, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        `, [username || 'Usuário', email, hash]);
+        `, [displayName, email, hash]);
 
         const newUser = {
             id: result.lastID,
-            username: username || 'Usuário',
+            username: displayName,
             email
         };
 
-        await createAndSendVerification(db, newUser);
+        try {
+            await createAndSendVerification(db, newUser);
+        } catch (emailError) {
+            console.error('Falha ao enviar e-mail de confirmação:', emailError);
+        }
 
         res.status(201).json({
             success: true,
@@ -58,9 +97,13 @@ router.post('/register', async (req, res) => {
 
     } catch (err) {
         console.error(err);
-
         if (err.code === 'SQLITE_CONSTRAINT') {
-            return res.status(400).json({ error: 'Email já cadastrado' });
+            if (String(err.message).includes('users.email')) {
+                return res.status(409).json({ error: 'E-mail já cadastrado' });
+            }
+            if (String(err.message).includes('users.username')) {
+                return res.status(409).json({ error: 'Nome de usuário já cadastrado' });
+            }
         }
 
         res.status(500).json({ error: 'Erro ao registrar usuário' });
@@ -77,13 +120,17 @@ router.post('/login', async (req, res) => {
         const identifier = (req.body.identifier || req.body.email || '').trim();
         const { password } = req.body;
 
+        if (!identifier || !isValidPassword(password)) {
+            return res.status(400).json({ error: 'Informe o identificador e uma senha válida' });
+        }
+
         const user = await db.get(`
-            SELECT id, username, email, password, role, avatar, email_verified
+            SELECT id, username, email, password, role, avatar, email_verified, is_active
             FROM users
             WHERE email = ? OR username = ?
             ORDER BY CASE WHEN email = ? THEN 0 ELSE 1 END
             LIMIT 1
-        `, [identifier, identifier, identifier]);
+        `, [normalizeEmail(identifier), identifier, normalizeEmail(identifier)]);
 
         if (!user) {
             return res.status(401).json({ error: 'Credenciais inválidas' });
@@ -93,6 +140,10 @@ router.post('/login', async (req, res) => {
 
         if (!senhaValida) {
             return res.status(401).json({ error: 'Credenciais inválidas' });
+        }
+
+        if (user.is_active === 0) {
+            return res.status(403).json({ error: 'Conta desativada' });
         }
 
         if (!user.email_verified) {
@@ -110,6 +161,7 @@ router.post('/login', async (req, res) => {
 
         delete user.password;
         delete user.email_verified;
+        delete user.is_active;
 
         res.json({ token, user });
 
@@ -224,7 +276,9 @@ router.post('/reset-password', async (req, res) => {
         const { token, password } = req.body;
 
         if (!token) return res.status(400).json({ error: 'Token inválido' });
-        if (!password) return res.status(400).json({ error: 'Senha obrigatória' });
+        if (!isValidPassword(password)) {
+            return res.status(400).json({ error: 'A senha deve possuir pelo menos 8 caracteres' });
+        }
 
         const reset = await db.get(`
             SELECT * FROM password_resets WHERE token = ? AND used = 0

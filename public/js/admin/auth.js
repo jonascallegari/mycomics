@@ -56,30 +56,35 @@ window.isLoggedIn = () => {
  */
 window.login = async function () {
     const identifier = document.getElementById('identifier').value.trim();
-    const password = document.getElementById('password').value.trim();
+    const password = document.getElementById('password').value;
 
     if (!identifier || !password) {
         alert('Preencha e-mail ou nome de usuário e senha');
         return;
     }
 
-    const res = await fetch(`${API}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password })
-    });
+    try {
+        const res = await fetch(`${API}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password })
+        });
 
-    const data = await res.json();
+        const data = await res.json();
 
-    if (!res.ok) {
-        alert(data.error || 'Login inválido');
-        return;
+        if (!res.ok) {
+            alert(data.error || 'Login inválido');
+            return;
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+
+        window.location.href = '/';
+    } catch (error) {
+        console.error(error);
+        alert('Erro de conexão com o servidor');
     }
-
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user));
-
-    window.location.href = '/';
 };
 
 /**

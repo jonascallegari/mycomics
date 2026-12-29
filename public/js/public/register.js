@@ -9,6 +9,14 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
         alert('Email e senha são obrigatórios');
         return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert('Informe um e-mail válido');
+        return;
+    }
+    if (password.length < 8) {
+        alert('A senha deve possuir pelo menos 8 caracteres');
+        return;
+    }
 
     try {
         const res = await fetch(`${API_BASE}/auth/register`, {
