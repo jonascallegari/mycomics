@@ -70,7 +70,11 @@
         <form id="registerForm" autocomplete="on">
         <input type="text" id="username" name="username" autocomplete="off" placeholder="Nome de usuário" />
         <input type="email" id="email" name="email" autocomplete="username" placeholder="Email" required />
-        <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Senha" required />
+        <div class="password-field">
+            <input type="password" id="password" name="password" autocomplete="new-password"
+                placeholder="Senha" minlength="8" aria-describedby="passwordHint" required />
+            <small id="passwordHint" class="password-hint">A senha deve ter pelo menos 8 caracteres.</small>
+        </div>
         <button type="submit">Cadastrar</button>
     </form>
     

@@ -476,6 +476,22 @@ body.modal-open .blur-background {
     border: 1px solid #ccc;
 }
 
+.password-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.password-field input {
+    width: 100%;
+}
+
+.password-hint {
+    color: #6c757d;
+    font-size: 0.875rem;
+    text-align: left;
+}
+
 .auth-container button {
     padding: 10px;
     border-radius: 6px;
